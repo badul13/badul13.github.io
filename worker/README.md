@@ -6,8 +6,11 @@
 2. 확인된 요청에 한해 `src/content/<컬렉션>/<파일>.md` 를 커밋한다. 커밋이 들어가면
    `deploy.yml` 이 알아서 빌드·배포한다.
 
-깃허브 토큰은 **브라우저에 내려가지 않는다.** AES-GCM 으로 암호화해서 HttpOnly 쿠키 안에만
-들어가므로 자바스크립트로 읽을 수 없다. 세션 저장소(KV)도 쓰지 않는다 — 붙일 것을 하나 줄였다.
+깃허브 토큰은 `SESSION_KEY` 로 AES-GCM 암호화한 세션 안에만 있다. 브라우저는 그 세션을 들고 있다가
+`Authorization` 헤더로 보낼 뿐 안의 토큰은 읽지 못한다. 세션 저장소(KV)는 쓰지 않는다.
+
+코드는 `src/` 에 역할별로 나눠 두었다 - `index.js`(주소 연결), `auth.js`(로그인), `content.js`(글·이미지),
+`github.js`(깃허브 호출·토큰 갱신), `seal.js`(세션 암호화), `http.js`(응답·CORS·쿠키).
 
 ## 차리는 순서
 
@@ -76,20 +79,20 @@ npx wrangler deploy
 | | |
 |---|---|
 | `GET /auth/login?return=` | 깃허브로 보낸다. `return` 은 우리 사이트 안이어야 한다 |
-| `GET /auth/callback` | 토큰 교환 → 본인 확인 → 세션 쿠키 |
-| `POST /auth/logout` | 쿠키 삭제 |
+| `GET /auth/callback` | 토큰 교환 → 본인 확인 → 세션을 `#s=` 로 실어 되돌려 보냄 |
+| `POST /auth/logout` | 응답만 함 (세션은 브라우저가 지움) |
 | `GET /api/session` | 로그인 상태. 아니면 401 |
 | `GET /api/list?collection=` | 그 컬렉션의 파일 목록 |
 | `GET /api/file?path=` | 파일 원문과 sha |
 | `POST /api/save` | 커밋. `sha` 를 같이 보내면 덮어쓰기 |
+| `POST /api/upload` | 이미지를 `public/art` 에 커밋 |
 
 ## 문 잠금 장치
 
 - `OWNER` 와 깃허브 로그인 이름이 다르면 세션 자체를 만들지 않는다.
-- CORS 허용 오리진은 `ALLOWED_ORIGINS` 한 곳뿐이고, `POST /api/save` 는 `Origin` 을 한 번 더 확인한다.
-- 세션은 `Authorization: Bearer` 헤더로 오간다. 블로그와 Worker 가 다른 오리진이라 쿠키는
-  third-party 로 취급돼 사파리 등에서 막힌다. 헤더에 실리는 값은 서버 키로 봉인된 덩어리라
-  안에 든 깃허브 토큰은 브라우저에서 못 읽는다. 쿠키도 같이 내리지만 보조 수단이다.
+- CORS 허용 오리진은 `ALLOWED_ORIGINS` 한 곳뿐이고, 쓰기 요청(`save`, `upload`)은 `Origin` 을 한 번 더 확인한다.
+- 세션은 쿠키가 아니라 `Authorization: Bearer` 헤더로 오간다. 블로그와 Worker 가 다른 오리진이라
+  쿠키는 사파리 등에서 막힌다.
 - OAuth `state` 는 짧은 수명의 서명 쿠키로 왕복을 검증한다.
 - 커밋 신원은 서버가 정한다(`COMMIT_NAME` / `COMMIT_EMAIL`). 클라이언트가 바꿀 수 없다.
 
