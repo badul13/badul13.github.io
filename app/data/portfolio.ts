@@ -593,7 +593,7 @@ export const sideProjects: Side[] = [
   {
     title: '이음매',
     period: '2026.09 ~',
-    role: '개인 프로젝트 · 매일 쓰는 도구',
+    role: '개인 프로젝트',
     summary: 'TortoiseGit 대신 쓰려고 만든, Windows 탐색기 우클릭에서 바로 여는 Git 도구',
     tags: ['C#', '.NET 10', 'Avalonia', 'NativeAOT', 'Rust'],
     highlights: [
@@ -605,7 +605,7 @@ export const sideProjects: Side[] = [
   {
     title: '캘린더 위젯',
     period: '2026.09',
-    role: '개인 프로젝트 · 매일 쓰는 도구',
+    role: '개인 프로젝트',
     summary: '바탕화면에 반투명하게 깔리는 업무용 월간 플래너. 일정·할 일·유연근무 시간과 마크다운 메모',
     tags: ['Electron', 'React', 'TypeScript', 'Win32 API'],
     highlights: [
