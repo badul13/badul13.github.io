@@ -248,6 +248,7 @@
 .detail-back { margin: 0 0 40px; font-size: 13.5px; }
 .detail-title { margin: 0; font-size: clamp(34px, 5vw, 52px); font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
 .detail-summary { margin: 18px 0 0; font-size: 17px; color: var(--muted); line-height: 1.8; }
+.detail-note { margin: 10px 0 0; font-size: 13.5px; color: var(--faint); }
 .detail-meta { margin: 36px 0 0; border-top: 1px solid var(--hair); }
 .detail-meta div { display: grid; grid-template-columns: 110px 1fr; padding: 14px 0; border-bottom: 1px solid var(--hair); font-size: 14.5px; align-items: center; }
 .detail-meta dt { color: var(--faint); }

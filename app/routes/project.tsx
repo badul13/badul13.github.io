@@ -29,7 +29,16 @@ export default function Project({ loaderData }: Route.ComponentProps) {
         </p>
         <span className="sec-n">W{loaderData.index + 1}</span>
         <h1 className="detail-title">{w.title}</h1>
-        <p className="detail-summary">{w.summary}</p>
+        <p className="detail-summary">
+          {/* 문장 단위 줄바꿈 - 문장 중간에서 애매하게 꺾이지 않게 */}
+          {w.summary.split(/(?<=\.) /).map((line, i) => (
+            <span key={line}>
+              {i > 0 && <br />}
+              {line}
+            </span>
+          ))}
+        </p>
+        <p className="detail-note">대표 작업 내용</p>
 
         <dl className="detail-meta">
           <div>
