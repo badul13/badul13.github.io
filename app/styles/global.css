@@ -198,6 +198,8 @@ h3 {
   padding: 14px; overflow-x: auto;
 }
 .prose code, .log-body code { font-size: 0.9em; }
+/* 본문 속 긴 코드 단어(환경변수 이름 등) - 좁은 화면에서 줄을 넘겨 화면 폭을 밀지 않게 */
+.prose :not(pre) > code, .log-body :not(pre) > code { overflow-wrap: anywhere; }
 .prose blockquote, .log-body blockquote { border-left: 3px solid var(--accent-soft); margin: 0 0 10px; padding-left: 14px; color: var(--muted); }
 /* .log-body 는 본문이 이미 muted 라 인용은 한 단계 더 연하게 구분한다 */
 .log-body blockquote { color: var(--faint); }
@@ -220,6 +222,20 @@ h3 {
   .pfp { flex: none; }
   .role { margin: 4px 0 8px; }
   .menu { gap: 16px; }
+}
+/* 좁은 화면 - 한글을 단어 중간에서 끊지 않고 띄어쓰기에서 줄바꿈 */
+@media (max-width: 960px) {
+  body { word-break: keep-all; overflow-wrap: break-word; }
+}
+/* 작은 휴대폰 폭 - 상단 메뉴 여섯 칸이 한 줄에 들어가게 */
+@media (max-width: 420px) {
+  .nav-in { padding: 0 18px; gap: 12px; }
+  .menu { gap: 12px; }
+}
+@media (max-width: 360px) {
+  .nav-home { font-size: 15px; }
+  .menu { gap: 9px; }
+  .menu a { font-size: 12.5px; }
 }
 
 /* ── 수정 버튼: 로그인한 브라우저에서만 드러난다 ────────── */

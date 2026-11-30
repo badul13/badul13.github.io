@@ -40,12 +40,15 @@ function SchoolRow({ s }: { s: School }) {
   );
 }
 
-/** 실무·사이드 카드 전체를 가장 큰 카드 높이로 통일 - 기술 스택은 CSS로 카드 아래 고정 */
+/** 실무·사이드 카드 전체를 가장 큰 카드 높이로 통일 - 기술 스택은 CSS로 카드 아래 고정
+    2열일 때만. 한 열(960px 이하)은 카드마다 제 높이 */
 function useEqualCards() {
   useEffect(() => {
     const cards = [...document.querySelectorAll<HTMLElement>('.pf .card')];
+    const twoCol = matchMedia('(min-width: 961px)');
     const fit = () => {
       cards.forEach((c) => (c.style.minHeight = ''));
+      if (!twoCol.matches) return;
       const max = Math.max(...cards.map((c) => c.offsetHeight));
       cards.forEach((c) => (c.style.minHeight = `${max}px`));
     };
