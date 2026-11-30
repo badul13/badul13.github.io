@@ -1,5 +1,10 @@
 # build output
 build/
+build-e2e/
+
+# tests
+test-results/
+playwright-report/
 # generated types
 .react-router/
 

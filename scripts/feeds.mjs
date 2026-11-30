@@ -6,7 +6,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 
 const SITE = 'https://badul13.github.io';
-const OUT = path.resolve('build/client');
+const OUT = path.resolve(process.env.BUILD_DIR ?? 'build', 'client');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const posts = fs.existsSync('src/content/posts')

@@ -24,6 +24,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # 검사 - 하나라도 실패하면 배포하지 않음 (브라우저 테스트는 러너에 깔린 크롬을 씀)
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
       # 빌드 = 전 주소 정적 HTML + RSS·사이트맵 (build/client)
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
