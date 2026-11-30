@@ -19,6 +19,7 @@
     "@tiptap/extensions": "^3.31.3",
     "@tiptap/markdown": "^3.31.3",
     "@tiptap/pm": "^3.31.3",
+    "@tiptap/react": "^3.35.0",
     "@tiptap/starter-kit": "^3.31.3",
     "@tiptap/suggestion": "^3.31.3",
     "emojibase-data": "^17.0.0",

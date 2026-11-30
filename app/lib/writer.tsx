@@ -1,30 +1,32 @@
-// 글쓰기 입구 - 로그인한 브라우저에서만 드러남
-// writer: 이 브라우저에 로그인 표시(gw)가 있음 → 쓰기 입구
+// 글쓰기 입구 - 로그인한 적 있는 브라우저에서만 드러남
+// writer: 로그인 표시가 있음 → 쓰기 입구
 // me: Worker 에서 세션까지 확인됨 → 수정 링크
 // 표시가 없는 방문자는 Worker 를 부르지 않음
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { WRITE_API, WRITE_READY } from '~/write/config';
+import { useHydrated } from '~/lib/client';
+import { api, clearMark, hasMark } from '~/write/session';
 
 type Writer = { writer: boolean; me: boolean };
 
 const WriterContext = createContext<Writer>({ writer: false, me: false });
 
 export function WriterProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<Writer>({ writer: false, me: false });
+  // 표시는 페이지를 열 때 한 번만 봄 (작성 화면이 로그인하며 남기는 표시로 세션을 다시 확인하지 않게)
+  const [markedAtLoad] = useState(() => typeof localStorage !== 'undefined' && hasMark());
+  const marked = useHydrated() && markedAtLoad;
+  const [checked, setChecked] = useState<'ok' | 'rejected' | null>(null);
 
   useEffect(() => {
-    if (!WRITE_READY || localStorage.getItem('gw') !== '1') return;
-    setState({ writer: true, me: false });
-    const token = localStorage.getItem('gw_session');
-    fetch(WRITE_API + '/api/session', { headers: token ? { authorization: 'Bearer ' + token } : {} })
+    if (!marked) return;
+    api('/api/session')
       .then((response) => {
-        if (response.ok) return setState({ writer: true, me: true });
-        localStorage.removeItem('gw');
-        setState({ writer: false, me: false });
+        if (!response.ok) clearMark();
+        setChecked(response.ok ? 'ok' : 'rejected');
       })
       .catch(() => {});
-  }, []);
+  }, [marked]);
 
+  const state = { writer: marked && checked !== 'rejected', me: checked === 'ok' };
   return <WriterContext.Provider value={state}>{children}</WriterContext.Provider>;
 }
 
