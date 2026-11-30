@@ -52,6 +52,12 @@ async function saveAndGet(page: Page, how: 'click' | 'key' = 'click') {
 }
 const items = (page: Page) => page.locator('.wr-pop .wr-pop-item');
 
+/** 이모지를 고르면 편집기 포커스가 다음 화면 갱신 때 돌아옴 - 돌아온 뒤에 이어서 입력 */
+async function pickEmoji(page: Page) {
+  await page.locator('.wr-emoji [data-u]').first().click();
+  await expect(page.locator('.ProseMirror')).toBeFocused();
+}
+
 test('로그인 전에는 로그인 버튼만', async ({ page }) => {
   const reqs = await open(page, '/write/', null);
   await expect(page.locator('#gate')).toBeVisible();
@@ -104,7 +110,7 @@ test('새 글 - 제목·날짜·태그·서식·표·이모지 후 Ctrl+S, 다�
   await page.locator('#table-grid [data-row="2"][data-col="3"]').click();
 
   await page.locator('#emoji-open').click();
-  await page.locator('.wr-emoji [data-u]').first().click();
+  await pickEmoji(page);
   await expect(page.locator('.wr-emoji')).toHaveCount(0);
 
   const [first] = await saveAndGet(page, 'key');
@@ -282,7 +288,7 @@ test('이모지 - /이모지 명령(마우스·Enter), :자동완성', async ({ 
   await items(page).first().click();
   await expect(page.locator('.wr-emoji')).toBeVisible();
   await expect(page.locator('.wr-emoji-search')).toBeFocused();
-  await page.locator('.wr-emoji [data-u]').first().click();
+  await pickEmoji(page);
   await expect(page.locator('.wr-emoji')).toHaveCount(0);
 
   await page.keyboard.press('Enter');
@@ -292,7 +298,7 @@ test('이모지 - /이모지 명령(마우스·Enter), :자동완성', async ({ 
   await expect(page.locator('.wr-emoji')).toBeVisible();
   // 방금 쓴 것이 최근 탭에
   await expect(page.locator('.wr-emoji-tabs .on')).toHaveAttribute('data-g', '-1');
-  await page.locator('.wr-emoji [data-u]').first().click();
+  await pickEmoji(page);
 
   await editorEnd(page);
   await page.keyboard.insertText(' :하트');
@@ -327,6 +333,7 @@ test('이모지 판 - 최근·탭·검색·Enter·Esc·열고 닫기', async ({ 
   await expect(cells).toHaveCount(4);
   await page.keyboard.press('Enter');
   await expect(panel).toHaveCount(0);
+  await expect(page.locator('.ProseMirror')).toBeFocused();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wr_emoji_recent')!)[0])).toBe('🧑‍🚀');
 
   await page.locator('#emoji-open').click();
