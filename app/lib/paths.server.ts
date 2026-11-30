@@ -1,4 +1,4 @@
-// 빌드 때 정적 HTML 로 굽는 주소 전부
+// 빌드 때 HTML 로 구울 주소
 import { getCollection } from './content.server';
 import { allDays } from './calendar';
 import { work } from '../data/portfolio';

@@ -1,6 +1,6 @@
-// 빌드 뒤 RSS·사이트맵 생성 - build/client 에 기록
-// RSS - posts 만 (work 는 회사 일기라 제외)
-// 사이트맵 - /write 제외, 이전 Astro 사이트맵과 같은 파일 이름(sitemap-index.xml, sitemap-0.xml)
+// 빌드 뒤 RSS·사이트맵 생성
+// RSS 는 posts 만, 사이트맵은 /write 제외
+// 파일 이름은 예전 Astro 때와 같게 (sitemap-index.xml, sitemap-0.xml)
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
@@ -26,7 +26,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><
   .join('')}</channel></rss>`;
 fs.writeFileSync(path.join(OUT, 'rss.xml'), rss);
 
-// 프리렌더된 페이지 = index.html 이 있는 폴더
+// index.html 이 있는 폴더 = 구워진 페이지
 const pages = [];
 const walk = (dir, rel) => {
   for (const name of fs.readdirSync(dir)) {

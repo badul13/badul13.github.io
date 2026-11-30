@@ -1,5 +1,5 @@
 import type { Route } from './+types/diary';
-import { getCollection } from '~/lib/content.server';
+import { diaryDays } from '~/lib/content.server';
 import { Shell } from '~/components/Shell';
 import { DiaryCalendar } from '~/components/DiaryCalendar';
 
@@ -9,7 +9,7 @@ export function meta() {
 
 export async function loader() {
   return {
-    written: Object.fromEntries(getCollection('diary').map((e) => [e.date, e.id])),
+    written: diaryDays(),
     year: new Date().getFullYear(),
   };
 }

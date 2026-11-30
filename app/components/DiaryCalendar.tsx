@@ -1,6 +1,5 @@
-// 일기 달력 - 숫자만, 글 있는 날은 아래 점
-// 로그인한 브라우저 - 한 번 클릭은 그 날 보기, 더블클릭은 쓰기(글이 있으면 수정)
-// 첫 클릭 이동 보류 - 링크 그대로 두면 두 번째 클릭 전에 페이지 이동
+// 일기 달력 - 글 있는 날은 숫자 아래 점
+// 로그인한 브라우저에서는 더블클릭으로 쓰기(있으면 수정). 그래서 첫 클릭의 이동을 잠깐 미룸
 import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { months, WEEKDAYS } from '~/lib/calendar';
@@ -21,8 +20,8 @@ export function DiaryCalendar({ year, written }: { year: number; written: Record
     if (!writer) return;
     event.preventDefault();
     if (pending.current) clearTimeout(pending.current);
-    // 작성 화면은 새로 불러와야 하므로 전체 이동
-    location.href = written[day] ? editHref('diary', written[day]) : newPostHref('diary', day);
+    // 작성 화면은 페이지를 새로 불러야 해서 전체 이동
+    location.assign(written[day] ? editHref('diary', written[day]) : newPostHref('diary', day));
   };
 
   return (

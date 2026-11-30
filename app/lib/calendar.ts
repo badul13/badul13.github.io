@@ -1,6 +1,6 @@
-// 일기 달력 - /blog 와 /diary 공용, 올해 9~12월
+// 일기 달력 - 올해 9~12월
 export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const FIRST_MONTH = 8; // 0 기준 - 9월
+const FIRST_MONTH = 8; // 9월 (0부터)
 const MONTHS = 4;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -8,7 +8,7 @@ export const dayKey = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-$
 
 export type Month = { label: string; cells: (string | null)[] };
 
-/** 달마다 42칸(6주) - 달끼리 높이 같게 */
+/** 달마다 42칸(6주)으로 채워 높이를 맞춤 */
 export function months(year: number): Month[] {
   return Array.from({ length: MONTHS }, (_, i) => {
     const month = FIRST_MONTH + i;
@@ -21,7 +21,7 @@ export function months(year: number): Month[] {
   });
 }
 
-/** 달력에서 누를 수 있는 날짜 전부 - 프리렌더 목록용 */
+/** 빌드 때 구울 날짜 페이지 */
 export function allDays(year: number) {
   return months(year).flatMap((m) => m.cells.filter((c): c is string => c !== null));
 }

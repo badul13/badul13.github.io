@@ -1,4 +1,4 @@
-// 포트폴리오 공용 조각 - 번호 네비, 섹션 제목, 점선 태그
+import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router';
 
 export const SECTIONS = [
@@ -13,7 +13,7 @@ export const SECTIONS = [
 
 const num = (i: number) => String(i + 1).padStart(2, '0');
 
-/** 고정 네비 - 섹션 번호 + 블로그 입구. 첫 화면에서는 배너가 지나간 뒤 등장 */
+/** 첫 화면에서는 배너를 지나야 나타남 */
 export function PortfolioNav({ hideUntilScroll = false }: { hideUntilScroll?: boolean }) {
   return (
     <header className={hideUntilScroll ? 'pf-nav wait' : 'pf-nav'}>
@@ -40,7 +40,6 @@ export function PortfolioNav({ hideUntilScroll = false }: { hideUntilScroll?: bo
   );
 }
 
-/** 섹션 제목 - 번호 + 외곽선 큰 글씨 + 화살표 */
 export function SecTitle({ id }: { id: string }) {
   const i = SECTIONS.findIndex((s) => s.id === id);
   return (
@@ -61,5 +60,56 @@ export function Chips({ items }: { items: string[] }) {
         <li key={t}>{t}</li>
       ))}
     </ul>
+  );
+}
+
+export function Points({ items }: { items: string[] }) {
+  return (
+    <ul className="card-points">
+      {items.map((p) => (
+        <li key={p}>{p}</li>
+      ))}
+    </ul>
+  );
+}
+
+type CardProps = {
+  screen: ReactNode;
+  status: string;
+  period: string;
+  title: string;
+  badge?: string;
+  summary: string;
+  role: string;
+  highlights: string[];
+  tags: string[];
+  action?: ReactNode;
+  ref?: Ref<HTMLElement>;
+};
+
+/** 실무·사이드 공용 카드 */
+export function Card({ ref, screen, status, period, title, badge, summary, role, highlights, tags, action }: CardProps) {
+  return (
+    <article className="card" ref={ref}>
+      <div className="card-screen" aria-hidden="true">
+        <span>{screen}</span>
+        <span className="ok">{status}</span>
+      </div>
+      <div className="card-body">
+        <span className="card-period">{period}</span>
+        <h3 className="card-title">
+          {title}
+          {badge && <span className="badge card-badge">{badge}</span>}
+        </h3>
+        <p className="card-summary">{summary}</p>
+        <dl className="card-meta">
+          <dt>맡은 부분</dt>
+          <dd>{role}</dd>
+        </dl>
+        <Points items={highlights} />
+        <Chips items={tags} />
+        {action}
+      </div>
+    </article>
   );
 }

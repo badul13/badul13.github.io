@@ -1,5 +1,5 @@
-// 글 읽기 - 빌드 때만 실행 (로더·프리렌더 목록 전용, 브라우저 번들 제외)
-// 글 위치 - src/content/<컬렉션>/<이름>.md (Worker 커밋 경로와 동일, 바꾸면 Worker 도 수정)
+// 글 읽기 - 빌드 때만 실행
+// 위치 src/content/<컬렉션>/<이름>.md 는 Worker 가 커밋하는 경로와 같아야 함
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
@@ -27,13 +27,13 @@ export type Entry = {
 
 const ROOT = path.resolve('src/content');
 
-/** 날짜 - 프런트매터 값을 YYYY-MM-DD 로 (YAML 날짜는 UTC 자정이라 ISO 앞부분이 그 날) */
+/** YAML 날짜는 UTC 자정이라 ISO 앞 10자리가 그 날짜 */
 function day(value: unknown) {
   const date = value instanceof Date ? value : new Date(String(value));
   return Number.isNaN(date.valueOf()) ? '' : date.toISOString().slice(0, 10);
 }
 
-/** 컬렉션 전체 - 초안 제외, 최신순 */
+/** 초안 제외, 최신순 */
 export function getCollection(name: CollectionName): Entry[] {
   const dir = path.join(ROOT, name);
   if (!fs.existsSync(dir)) return [];
@@ -53,11 +53,11 @@ export function getCollection(name: CollectionName): Entry[] {
       };
     })
     .filter((entry) => !entry.draft && entry.date)
-    .map(({ draft: _draft, ...entry }) => entry)
+    .map(({ draft, ...entry }) => entry)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-// 마크다운 규칙 - 이전 Astro 설정과 동일 (GFM, 줄바꿈 하나 = <br>, 따옴표 다듬기, github-dark 코드 강조)
+// 줄바꿈 하나도 <br> 로 (remark-breaks) - /write 편집기와 같은 규칙
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
@@ -72,7 +72,7 @@ export async function renderMarkdown(markdown: string) {
   return String(await processor.process(markdown));
 }
 
-/** 목록 발췌 - 제목·빈 줄·구분선·코드 블록을 건너뛴 첫 문단, 마크다운 기호 제거 */
+/** 목록에 보일 첫 문단 - 제목·구분선·코드 블록은 건너뛰고 마크다운 기호를 뺌 */
 export function excerpt(body: string) {
   const plain = (text: string) =>
     text
@@ -95,5 +95,20 @@ export function excerpt(body: string) {
   );
 }
 
-/** 읽는 시간 - 500자당 1분 */
+/** 500자당 1분 */
 export const readMin = (body: string) => Math.max(1, Math.round(body.length / 500));
+
+export type PostSummary = { id: string; title: string; date: string; tags: string[]; summary: string; min: number };
+
+export const postSummaries = (): PostSummary[] =>
+  getCollection('posts').map((p) => ({
+    id: p.id,
+    title: p.title,
+    date: p.date,
+    tags: p.tags,
+    summary: p.summary,
+    min: readMin(p.body),
+  }));
+
+/** 날짜 → 일기 id */
+export const diaryDays = () => Object.fromEntries(getCollection('diary').map((e) => [e.date, e.id]));

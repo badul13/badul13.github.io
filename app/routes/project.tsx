@@ -1,8 +1,9 @@
-// 실무 카드 상세 - 대표 기능 · 정비 · 트러블슈팅
+// 실무 카드 상세
 import { Link } from 'react-router';
 import type { Route } from './+types/project';
 import { Chips, PortfolioNav } from '~/components/PortfolioParts';
-import { work } from '~/data/portfolio';
+import { Footer } from '~/components/Shell';
+import { work, type Story } from '~/data/portfolio';
 import '~/styles/portfolio.css';
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -14,6 +15,28 @@ export async function loader({ params }: Route.LoaderArgs) {
 export function meta({ data }: Route.MetaArgs) {
   const w = data ? work[data.index] : null;
   return w ? [{ title: `${w.title} · Portfolio` }, { name: 'description', content: w.summary }] : [{ title: 'Portfolio' }];
+}
+
+function StoryBlock({ story }: { story: Story }) {
+  return (
+    <article className="story">
+      <h3>{story.title}</h3>
+      <div className="story-rows">
+        {story.rows.map((r) => (
+          <div key={r.text}>
+            {r.text}
+            {r.list && (
+              <ul>
+                {r.list.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    </article>
+  );
 }
 
 export default function Project({ loaderData }: Route.ComponentProps) {
@@ -30,7 +53,7 @@ export default function Project({ loaderData }: Route.ComponentProps) {
         <span className="sec-n">W{loaderData.index + 1}</span>
         <h1 className="detail-title">{w.title}</h1>
         <p className="detail-summary">
-          {/* 문장 단위 줄바꿈 - 문장 중간에서 애매하게 꺾이지 않게 */}
+          {/* 문장 중간에서 꺾이지 않게 문장마다 줄을 바꿈 */}
           {w.summary.split(/(?<=\.) /).map((line, i) => (
             <span key={line}>
               {i > 0 && <br />}
@@ -60,61 +83,11 @@ export default function Project({ loaderData }: Route.ComponentProps) {
         {w.sections.map((s) => (
           <section className="detail-sec" key={s.heading}>
             <h2>{s.heading}</h2>
-            {s.stories?.map((story) => (
-              <article className="story" key={story.title}>
-                <h3>{story.title}</h3>
-                <dl>
-                  {story.rows.map((r) => (
-                    <div className={r.label ? 'story-row' : 'story-row plain'} key={r.text}>
-                      {r.label && <dt>{r.label}</dt>}
-                      <dd>
-                        {r.text}
-                        {r.list && (
-                          <ul>
-                            {r.list.map((x) => (
-                              <li key={x}>{x}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </article>
+            {s.stories.map((story) => (
+              <StoryBlock key={story.title} story={story} />
             ))}
-            <ul>
-              {(s.items ?? []).map((item) => {
-                const [head, ...body] = item.split(' - ');
-                return (
-                  <li key={item}>
-                    {body.length ? (
-                      <>
-                        <b>{head}</b>
-                        <span>{body.join(' - ')}</span>
-                      </>
-                    ) : (
-                      <span>{item}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
           </section>
         ))}
-
-        {w.troubles.length > 0 && (
-          <section className="detail-sec">
-            <h2>트러블슈팅</h2>
-            <div className="troubles">
-              {w.troubles.map((t) => (
-                <article key={t.title}>
-                  <h3>{t.title}</h3>
-                  <p>{t.body}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
 
         <nav className="detail-pager">
           {prev ? (
@@ -135,9 +108,7 @@ export default function Project({ loaderData }: Route.ComponentProps) {
           )}
         </nav>
 
-        <footer className="foot pf-foot">
-          <span className="dots" aria-hidden="true" />© Taehyeon Jeong | {new Date().getFullYear()}
-        </footer>
+        <Footer className="pf-foot" />
       </main>
     </div>
   );

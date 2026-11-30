@@ -1,11 +1,19 @@
-// 포트폴리오 문구 - 화면 구성은 routes/home.tsx, 상세는 routes/project.tsx
-// 공개 레포 - 제품명·고객사명·서버 주소·사람 이름 금지, 일반화한 이름만
-// 원천 - 실무 정리본(portfolio.md), 학부 포트폴리오 PDF
+// 포트폴리오에 들어가는 문구 전부
+// 공개 저장소라 제품명·고객사명·서버 주소·사람 이름은 넣지 않는다
 
-export const profile: {
-  name: string; nameEn: string; role: string; github: string; mail: string;
-  intro: string[]; facts: { k: string; v: string; sub?: string[] }[]; bio: string;
-} = {
+export type Profile = {
+  name: string;
+  nameEn: string;
+  role: string;
+  github: string;
+  mail: string;
+  intro: string[];
+  /** sub 는 뒤에 연하게 붙음 */
+  facts: { k: string; v: string; sub?: string[] }[];
+  bio: string;
+};
+
+export const profile: Profile = {
   name: '정태현',
   nameEn: 'Taehyeon Jeong',
   role: 'AI BACKEND ENGINEER',
@@ -15,16 +23,14 @@ export const profile: {
     '사내 AI 플랫폼 두 제품의 백엔드를 맡고 있는 백엔드 개발자입니다.',
     '인수받은 제품을 혼자 끝까지 책임지며, 기능 개발부터 배포·설치·서빙까지 직접 해 왔습니다.',
   ],
-  /** sub - 뒤에 연하게 붙는 부 담당 */
   facts: [
     { k: '현재', v: '제품팀 · 백엔드 | @Saltlux' },
     { k: '담당', v: '사내 AI 어시스턴트', sub: ['에이전트 빌더', '라이선스 서버'] },
   ],
-  /** About 표 아래 소개 문단 - 본인 작성 */
   bio: '사내 AI 어시스턴트 제품을 전담하고 있습니다.\nAI Backend Engineer로서 해당 제품 메인을 맡아, 기능 개발부터 운영 배포, 기획, 고객사 설치용 패키징, 서버 관리까지 직접 하고 있습니다. 고객사 도입 같은 사업 쪽 일에도 개발자로 함께하고 있으며 사내 교육, 외부 홍보 등에도 직접 참여한 적 있습니다.',
 };
 
-/** minor - 연하게, 한 줄만 (인턴·학부연구생) */
+/** minor 는 연하게 한 줄로 (인턴·학부연구생) */
 export type Career = { period: string; title: string; org: string; points: string[]; minor?: boolean };
 
 export const career: Career[] = [
@@ -43,7 +49,6 @@ export const career: Career[] = [
   { period: '2024.03 ~ 2026.02', title: '학부연구생', org: 'IRLAB', points: [], minor: true },
 ];
 
-/** 06 Education 맨 위 - 학교 */
 export const school = {
   name: '호서대학교 컴퓨터공학부',
   period: '2020.03 ~ 2026.02 졸업',
@@ -60,27 +65,21 @@ export const stack: { group: string; items: string[] }[] = [
   { group: 'Frontend', items: ['React', 'TypeScript'] },
 ];
 
-/** 상세 한 꼭지 - 제목 + 칸(요구·판단·결과 등) + 칸마다 하위 목록 */
-export type Row = { label?: string; text: string; list?: string[] };
-export type Story = { title: string; rows: Row[] };
-/** 상세 묶음 - stories(문제·판단·결과 꼭지) 또는 items(한 줄 목록) */
-export type Section = { heading: string; stories?: Story[]; items?: string[] };
-export type Trouble = { title: string; body: string };
+/** 상세 페이지 꼭지 - 문단마다 하위 목록을 달 수 있음 */
+export type Story = { title: string; rows: { text: string; list?: string[] }[] };
+export type Section = { heading: string; stories: Story[] };
 
 export type Work = {
   id: string;
   title: string;
   period: string;
-  /** 맡은 부분 - 기여도 % 대신 */
   role: string;
   summary: string;
   tags: string[];
-  /** 카드에 보이는 대표 기능 3개 */
+  /** 카드에 보이는 요약 줄 */
   highlights: string[];
-  /** 제목 옆 배지 - 본업 카드 하나에만 */
   badge?: string;
   sections: Section[];
-  troubles: Trouble[];
 };
 
 export const work: Work[] = [
@@ -214,7 +213,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'agent-builder',
@@ -268,7 +266,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'license-server',
@@ -318,7 +315,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'llm-serving',
@@ -376,7 +372,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'installer',
@@ -430,7 +425,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'doc-agent',
@@ -505,7 +499,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
   {
     id: 'knowledge-bot',
@@ -560,7 +553,6 @@ export const work: Work[] = [
         ],
       },
     ],
-    troubles: [],
   },
 ];
 
@@ -572,7 +564,7 @@ export type Side = {
   tags: string[];
   highlights: string[];
   href?: string;
-  /** 카드 머리 모니터에 찍을 한 줄 - 명령과 응답 */
+  /** 카드 머리에 찍히는 명령과 응답 */
   screen: { cmd: string; ok: string };
 };
 
@@ -657,7 +649,7 @@ export const education: School[] = [
   },
 ];
 
-/** 백엔드와 결이 다른 AI 모델링 - 접는 칸 */
+/** 접어 두는 AI 모델링 경험 */
 export const educationFolded: School[] = [
   {
     title: '얼굴 감정 인식 학부연구생',

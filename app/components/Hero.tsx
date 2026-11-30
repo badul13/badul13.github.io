@@ -1,32 +1,48 @@
-// 첫 화면 배너 - 화면 전체가 모니터 (이전 블로그 메인 배너 그대로)
-// 고정 배치, 스크롤하면 제자리에서 아래쪽부터 사라짐
-// 날짜 장치 - 화면 아래 스프링 부트 기동 로그에 방문한 날의 시각
-import { useEffect, useState } from 'react';
+// 첫 화면 배너 - 화면 전체가 코드 모니터, 아래 기동 로그에 방문 시각이 찍힘
+import { Fragment, useEffect, useState } from 'react';
+import { useHydrated, useMedia } from '~/lib/client';
 
-const CODE = [
-  '<span class="ln">17</span> <span class="ann">@SpringBootApplication</span>',
-  '<span class="ln">18</span> <span class="kw">public class</span> <span class="cls">Badul13Application</span> {',
-  '<span class="ln">19</span>   <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {',
-  '<span class="ln">20</span>     <span class="cls">SpringApplication</span>.<span class="fn">run</span>(<span class="cls">Badul13Application</span>.<span class="kw">class</span>, args);',
-  '<span class="ln">21</span>   }',
-  '<span class="ln">22</span> }',
-  '<span class="ln">23</span>',
-  '<span class="ln">24</span> <span class="ann">@RestController</span>',
-  '<span class="ln">25</span> <span class="ann">@RequiredArgsConstructor</span>',
-  '<span class="ln">26</span> <span class="kw">class</span> <span class="cls">ProjectController</span> {',
-  '<span class="ln">27</span>   <span class="kw">private final</span> <span class="cls">ProjectService</span> service;',
-  '<span class="ln">28</span>',
-  '<span class="ln">29</span>   <span class="ann">@GetMapping</span>(<span class="str">"/projects/&#123;id&#125;"</span>)',
-  '<span class="ln">30</span>   <span class="cls">ResponseEntity</span>&lt;<span class="cls">Project</span>&gt; <span class="fn">get</span>(<span class="ann">@PathVariable</span> <span class="cls">String</span> id) {',
-  '<span class="ln">31</span>     <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(service.<span class="fn">find</span>(id));  <span class="cmt">// 200 OK</span>',
-  '<span class="ln">32</span>   }',
-  '<span class="ln">33</span> }',
-].join('\n');
+/** 배너에 깔리는 코드 - 줄마다 글자 또는 [색 이름, 글자] (색은 portfolio.css 의 .kw .cls 등) */
+type Token = string | [string, string];
+const CODE: Token[][] = [
+  [' ', ['ann', '@SpringBootApplication']],
+  [' ', ['kw', 'public class'], ' ', ['cls', 'Badul13Application'], ' {'],
+  ['   ', ['kw', 'public static void'], ' ', ['fn', 'main'], '(', ['cls', 'String'], '[] args) {'],
+  ['     ', ['cls', 'SpringApplication'], '.', ['fn', 'run'], '(', ['cls', 'Badul13Application'], '.', ['kw', 'class'], ', args);'],
+  ['   }'],
+  [' }'],
+  [],
+  [' ', ['ann', '@RestController']],
+  [' ', ['ann', '@RequiredArgsConstructor']],
+  [' ', ['kw', 'class'], ' ', ['cls', 'ProjectController'], ' {'],
+  ['   ', ['kw', 'private final'], ' ', ['cls', 'ProjectService'], ' service;'],
+  [],
+  ['   ', ['ann', '@GetMapping'], '(', ['str', '"/projects/{id}"'], ')'],
+  ['   ', ['cls', 'ResponseEntity'], '<', ['cls', 'Project'], '> ', ['fn', 'get'], '(', ['ann', '@PathVariable'], ' ', ['cls', 'String'], ' id) {'],
+  ['     ', ['kw', 'return'], ' ', ['cls', 'ResponseEntity'], '.', ['fn', 'ok'], '(service.', ['fn', 'find'], '(id));  ', ['cmt', '// 200 OK']],
+  ['   }'],
+  [' }'],
+];
+const FIRST_LINE = 17;
+
+function Code() {
+  return (
+    <pre className="code">
+      {CODE.map((line, i) => (
+        <Fragment key={i}>
+          {i > 0 && '\n'}
+          <span className="ln">{FIRST_LINE + i}</span>
+          {line.map((t, j) => (typeof t === 'string' ? t : <span key={j} className={t[0]}>{t[1]}</span>))}
+        </Fragment>
+      ))}
+    </pre>
+  );
+}
 
 const TITLE = "Taehyeon's portfolio";
 const SUB = 'Started badul13 in 0.42 seconds';
 
-/** 2026-11-27T21:04:13.512+09:00 모양 - 방문자 시간대 기준 */
+/** 2026-11-27T21:04:13.512+09:00 (방문자 시간대) */
 function stamp(date: Date) {
   const pad = (n: number, w = 2) => String(n).padStart(w, '0');
   const offset = -date.getTimezoneOffset();
@@ -38,30 +54,23 @@ function stamp(date: Date) {
   );
 }
 
-export function Hero() {
+function bootLog(start: Date) {
+  const later = new Date(start.getTime() + 420);
+  return [
+    `${stamp(start)}  INFO 1 --- [badul13] [main] c.b.Badul13Application : Starting Badul13Application using Java 21`,
+    `${stamp(later)}  INFO 1 --- [badul13] [main] c.b.Badul13Application : ${SUB} (process running for 0.61)`,
+  ];
+}
+
+/** 제목을 한 글자씩 찍고 부제 - 움직임 줄이기 설정이면 처음부터 다 보임 */
+function useTyping() {
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const [title, setTitle] = useState('');
   const [sub, setSub] = useState('');
   const [phase, setPhase] = useState<'title' | 'sub'>('title');
-  const [log, setLog] = useState<string[]>([]);
 
-  // 기동 로그 - 서버 렌더와 어긋나지 않게 마운트 뒤에 채움
   useEffect(() => {
-    const now = new Date();
-    const later = new Date(now.getTime() + 420);
-    setLog([
-      `${stamp(now)}  INFO 1 --- [badul13] [main] c.b.Badul13Application : Starting Badul13Application using Java 21`,
-      `${stamp(later)}  INFO 1 --- [badul13] [main] c.b.Badul13Application : ${SUB} (process running for 0.61)`,
-    ]);
-  }, []);
-
-  // 문구 - 제목을 찍고 그다음 부제
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTitle(TITLE);
-      setSub(SUB);
-      setPhase('sub');
-      return;
-    }
+    if (reduced) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const type = (text: string, set: (s: string) => void, min: number, jit: number, done?: () => void) => {
       let i = 0;
@@ -87,9 +96,18 @@ export function Hero() {
       ),
     );
     return () => timers.forEach(clearTimeout);
-  }, []);
+  }, [reduced]);
 
-  // 스크롤 진행도 - 배너 흐려짐(--p --pe), 네비 등장
+  return reduced ? { title: TITLE, sub: SUB, phase: 'sub' as const } : { title, sub, phase };
+}
+
+export function Hero() {
+  const { title, sub, phase } = useTyping();
+  // 방문한 시각 - 브라우저에서 이어받은 뒤에만 찍음
+  const hydrated = useHydrated();
+  const [start] = useState(() => new Date());
+
+  // 스크롤 진행도를 CSS 변수로 - 배너가 흐려지고 메뉴가 나타남
   useEffect(() => {
     const root = document.documentElement;
     let raf = 0;
@@ -125,8 +143,8 @@ export function Hero() {
       <div className="hero" aria-hidden="true">
         <div className="hero-art" />
         <div className="screen">
-          <pre className="code" dangerouslySetInnerHTML={{ __html: CODE }} />
-          <pre className="boot-log">{log.join('\n')}</pre>
+          <Code />
+          <pre className="boot-log">{hydrated ? bootLog(start).join('\n') : ''}</pre>
         </div>
       </div>
       <div className="hero-mid">

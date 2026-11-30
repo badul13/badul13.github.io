@@ -1,4 +1,4 @@
-// 블로그 쪽 껍데기 - 네비, 왼쪽 프로필, 본문 폭, 푸터 (이전 Base.astro)
+// 블로그 쪽 페이지 틀 - 상단 메뉴, 왼쪽 프로필, 본문
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 import { WriterProvider } from '~/lib/writer';
@@ -12,9 +12,9 @@ const NAV = [
   { to: '/diary', label: 'Diary' },
 ];
 
-export function Nav({ className = '' }: { className?: string }) {
+function Nav() {
   return (
-    <header className={`nav ${className}`}>
+    <header className="nav">
       <div className="nav-in">
         <Link className="nav-home" to="/">
           Portfolio
@@ -31,9 +31,9 @@ export function Nav({ className = '' }: { className?: string }) {
   );
 }
 
-export function Profile({ className = '' }: { className?: string }) {
+function Profile() {
   return (
-    <aside className={`side ${className}`}>
+    <aside className="side">
       <img className="pfp" src="/art/avatar.jpg" width={60} height={60} alt={profile.name} />
       <div>
         <h2>{profile.name}</h2>
@@ -48,9 +48,9 @@ export function Profile({ className = '' }: { className?: string }) {
   );
 }
 
-export function Footer() {
+export function Footer({ className }: { className?: string }) {
   return (
-    <footer className="foot">
+    <footer className={className ? `foot ${className}` : 'foot'}>
       <span className="dots" aria-hidden="true" />© Taehyeon Jeong | {new Date().getFullYear()}
     </footer>
   );
