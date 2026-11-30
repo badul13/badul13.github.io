@@ -2,7 +2,11 @@
   <a href="https://badul13.github.io"><img src=".github/banner.png" alt="Taehyeon Jeong" width="100%" /></a>
 </p>
 
-<p align="center">포트폴리오 및 실무 학습 · 개인 공부 기록용 블로그</p>
+<p align="center">
+  <img src=".github/portfolio.png" alt="포트폴리오 첫 화면" width="100%" />
+</p>
+
+<p align="center">포트폴리오 / 실무 학습 · 개인 공부 기록용 블로그</p>
 
 ## 구성
 
